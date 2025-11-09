@@ -250,10 +250,10 @@ class BaseEnv(VecEnv):
         env_ids = self.reset_buf.nonzero(as_tuple=False).flatten()
         self.reset(env_ids)
 
-        actor_obs, critic_obs = self.compute_observations()
-        self.extras["observations"] = {"critic": critic_obs}
+        observations = self.compute_observations()
+        self.extras["observations"] = {"critic": observations["critic"]}
 
-        return actor_obs, reward_buf, self.reset_buf, self.extras
+        return observations, reward_buf, self.reset_buf, self.extras
 
     def check_reset(self):
         net_contact_forces = self.contact_sensor.data.net_forces_w_history
@@ -317,9 +317,9 @@ class BaseEnv(VecEnv):
         return extras
 
     def get_observations(self):
-        actor_obs, critic_obs = self.compute_observations()
-        self.extras["observations"] = {"critic": critic_obs}
-        return actor_obs, self.extras
+        observations = self.compute_observations()
+        self.extras["observations"] = {"critic": observations["critic"]}
+        return observations
 
     @staticmethod
     def seed(seed: int = -1) -> int:
