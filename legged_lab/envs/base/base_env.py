@@ -22,6 +22,7 @@ from isaaclab.sensors import ContactSensor, RayCaster
 from isaaclab.sim import PhysxCfg, SimulationContext
 from isaaclab.utils.buffers import CircularBuffer, DelayBuffer
 from rsl_rl.env import VecEnv
+from tensordict import TensorDict
 
 from legged_lab.envs.base.base_env_config import BaseEnvCfg
 from legged_lab.utils.env_utils.scene import SceneCfg
@@ -180,7 +181,15 @@ class BaseEnv(VecEnv):
         actor_obs = torch.clip(actor_obs, -self.clip_obs, self.clip_obs)
         critic_obs = torch.clip(critic_obs, -self.clip_obs, self.clip_obs)
 
-        return actor_obs, critic_obs
+        observations = TensorDict(
+            {
+                "policy": actor_obs,
+                "critic": critic_obs,
+            },
+            batch_size=[self.num_envs],
+            device=actor_obs.device,
+        )
+        return observations
 
     def reset(self, env_ids):
         if len(env_ids) == 0:
