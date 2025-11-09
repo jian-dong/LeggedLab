@@ -10,7 +10,7 @@
 # with modifications by Legged Lab Project (BSD-3-Clause license).
 
 import math
-from dataclasses import MISSING
+from dataclasses import MISSING, field
 
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import SceneEntityCfg
@@ -200,6 +200,9 @@ class BaseAgentCfg(RslRlOnPolicyRunnerCfg):
         normalize_advantage_per_mini_batch=False,
         symmetry_cfg=None,  # RslRlSymmetryCfg()
         rnd_cfg=None,  # RslRlRndCfg()
+    )
+    obs_groups: dict[str, list[str]] = field(
+        default_factory=lambda: {"policy": ["policy"], "critic": ["critic"]}
     )
     clip_actions = None
     save_interval = 100
